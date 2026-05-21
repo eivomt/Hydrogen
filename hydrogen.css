@@ -5,6 +5,10 @@
     font-family: system-ui, sans-serif;
 }
 
+:root {
+  --toLineLeft: -44px;
+}
+
 body {
     background-color: #f1f1f1;
     /* background-color: #fff; */
@@ -89,14 +93,15 @@ h2 {
 
 .ball {
     position: absolute;
-    background-color: #555;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    left: -22.5px;
+    background-color: #999;
+    width: 40px;
+    height: 3px;
+    border-radius: 3px;
+    left: var(--toLineLeft);
     /* left: 13.5px; */
     /* top: 200px; */
     cursor: grab;
+    z-index: 2;
 }
 
 .ball::before{
@@ -105,7 +110,7 @@ h2 {
   top: 50%;
   left: 50%;
   width: 28px;          /* hitbox size – tweak */
-  height: 28px;
+  height: 30px;
   transform: translate(-50%, -50%);
   /* background: rgba(255,0,0,.1);  // debug */
   cursor: grab;         /* keeps the same cursor on the hitbox */
@@ -121,6 +126,7 @@ h2 {
     font-size: x-small;
     cursor: pointer;
     transition: .15s ease-in;
+    z-index: 2;
 }
 
 .line::after {
@@ -136,8 +142,10 @@ h2 {
 }
 
 .line:hover {
-    background-color: #80f112;
+    background-color: #80f112 !important;
 }
+
+
 #svg-container {
   position: absolute;
   top: 0;
@@ -157,6 +165,10 @@ h2 {
   z-index: -1;
 }
 
+/* .wave-svg path {
+  stroke-width: 4;
+} */
+
 .wl-text-container {
   pointer-events: none;
   position: absolute;
@@ -167,12 +179,40 @@ h2 {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column-reverse;
 }
 
-#wl-text {
+.wl-text {
   transition: .5s ease-in;
 }
 
 .hidden {
   opacity: 0;
+}
+
+#toLine {
+  height: 100vh;
+  width: 40px;
+  /* border: 1px solid; */
+  position: absolute;
+  top: 0vh;
+  left: calc(10vw + var(--toLineLeft));
+  /* left: 10vw; */
+}
+
+#toLine line {
+  stroke: #999;
+  stroke-opacity: 0;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+
+#toLine polyline {
+  stroke: #999;
+  stroke-opacity: 0;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  pointer-events: none;
 }

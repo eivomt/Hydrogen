@@ -14,8 +14,13 @@
  * @param {object} opts { mode: "blend"|"gamma", mix: 0..1, gamma: 0..1 }
  * @returns {number[]}  length x, ascending
  */
+
+let invisibleLine = document.querySelectorAll(".line")[0]
+// console.log(invisibleLine)
+invisibleLine.style.backgroundColor = "rgba(144,144,144,0)"
+
 function hydrogenSeriesUI(x = 8, n1 = 20, opts = {}) {
-  const { mode = "blend", mix = 0.4, gamma = 0.6 } = opts;
+  const { mode = "blend", mix = 0.4, gamma = 0.45 } = opts;
 
   if (!Number.isInteger(x) || x < 2) throw new Error("x must be an integer ≥ 2");
   if (typeof n1 !== "number" || n1 < 0 || n1 > 50) throw new Error("n1 must be 0..50");
@@ -59,9 +64,9 @@ function hydrogenSeriesUI(x = 8, n1 = 20, opts = {}) {
 // Stronger “spread out high n”:
 // const arr2 = hydrogenSeriesUI(8, 20, { mode: "gamma", gamma: 0.5 });
 // Hardcoded Y positions in vh
-let yPositionsVH = hydrogenSeriesUI(8,20, {mode: "gamma"})
+let yPositionsVH = hydrogenSeriesUI(10,20, {mode: "gamma"})
 // yPositionsVH = yPositionsVH.slice().reverse()
-console.log(yPositionsVH)
+// console.log(yPositionsVH)
 
 const container = document.querySelector(".line-container");
 const ball = document.querySelector(".ball");
@@ -75,8 +80,9 @@ lines.forEach((line, index) => {
     const vhValue = 100 - yPositionsVH[index];
     if (vhValue !== undefined) {
         // Convert vh to pixels relative to viewport height
-        const pixelPos = ((vhValue / 100) * window.innerHeight) - 1.5;
-        line.style.top = pixelPos + "px";
+        // const pixelPos = ((vhValue / 100) * window.innerHeight) - 1.5;
+        // line.style.top = vhValue + "vh";
+        line.style.transform = 'translate3d(0px,' + vhValue + "vh,0px)";
     }
 });
 
@@ -93,11 +99,12 @@ function snapToClosestLine() {
     let closestLine = null;
     let minDistance = Infinity;
 
+
     lines.forEach(line => {
         const lineY = line.getBoundingClientRect().top + line.offsetHeight / 2;
         const ballY = this.endY + ball.offsetHeight / 2; // GSAP gives us final position
 
-        console.log(ballY)
+        // console.log(ballY)
 
         const distance = Math.abs(lineY - ballY);
 
@@ -109,16 +116,21 @@ function snapToClosestLine() {
 
     if (closestLine) {
 
-        console.log(closestLine)
+        invisibleLine.style.backgroundColor = "rgba(144,144,144,1)"
+        // console.log(closestLine)
+        invisibleLine = closestLine
+        invisibleLine.style.backgroundColor = "rgba(144,144,144,0)"
         nTo = closestLine.dataset.n
-        console.log(nTo)
+        // console.log("nTo: " + nTo + ' typeof nTo: ' + typeof(nTo))
         // Get line position inside container
         const containerTop = container.getBoundingClientRect().top;
-        const targetY = closestLine.getBoundingClientRect().top - containerTop;
+        // const targetY = closestLine.getBoundingClientRect().top - containerTop;
+        const targetY = yPositionsVH[parseInt(nTo) -1];
         // const targetY = closestLine.getBoundingClientRect().top
 
         gsap.to(ball, {
-            y: targetY + 1.5 - ball.offsetHeight / 2,
+            // y: targetY + 1.5 - ball.offsetHeight / 2,
+            y: 100 - targetY + 'vh',
             duration: 0.4,
             ease: "back.out(1.5)"
         });
@@ -126,7 +138,7 @@ function snapToClosestLine() {
 }
 
         gsap.to(ball, {
-            y: lines[nTo - 1].getBoundingClientRect().top + 1.5 - container.getBoundingClientRect().top - ball.offsetHeight / 2,
+            y:  100 - yPositionsVH[0] + 'vh',
             duration: 0.4,
             ease: "back.out(1.5)"
         });
